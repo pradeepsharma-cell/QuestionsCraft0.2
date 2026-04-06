@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuestionsCraft - Secure AI Question Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header h1 i {
+            font-size: 2rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-section, .response-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #4f46e5;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 150px;
+            transition: all 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        .char-count.warning {
+            color: #f59e0b;
+        }
+
+        .char-count.error {
+            color: #ef4444;
+        }
+
+        .security-features {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .security-features h3 {
+            color: #4f46e5;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #4b5563;
+        }
+
+        .feature-list li i {
+            color: #10b981;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .response-container {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 25px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .response-content {
+            flex-grow: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+            border: 2px solid #e5e7eb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4f46e5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .api-info {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .api-info a {
+            color: #4f46e5;
+            text-decoration: none;
+        }
+
+        .api-info a:hover {
+            text-decoration: underline;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: #10b981;
+        }
+
+        .notification.error {
+            background: #ef4444;
+        }
+
+        .notification.warning {
+            background: #f59e0b;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <i class="fas fa-shield-alt"></i>
+                QuestionsCraft
+            </h1>
+            <p>Secure AI-powered question answering with content moderation and safety features</p>
+        </div>
+
+        <div class="content">
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fas fa-question-circle"></i>
+                    Ask Your Question
+                </h2>
+
+                <div class="form-group">
+                    <label for="question">
+                        <i class="fas fa-keyboard"></i>
+                        Enter your question:
+                    </label>
+                    <textarea 
+                        id="question" 
+                        placeholder="Type your question here... (Maximum 500 characters)"
+                        maxlength="500"
+                    ></textarea>
+                    <div class="char-count" id="charCount">0/500 characters</div>
+                </div>
+
+                <div class="security-features">
+                    <h3>
+                        <i class="fas fa-shield-alt"></i>
+                        Security Features Active
+                    </h3>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check-circle"></i> XSS Protection & Input Sanitization</li>
+                        <li><i class="fas fa-check-circle"></i> Content Moderation (OpenAI)</li>
+                        <li><i class="fas fa-check-circle"></i> Rate Limiting (10 requests/minute)</li>
+                        <li><i class="fas fa-check-circle"></i> Request Tracing & Logging</li>
+                        <li><i class="fas fa-check-circle"></i> Secure HTTP Headers</li>
+                    </ul>
+                </div>
+
+                <button class="btn" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i>
+                    Submit Question
+                </button>
+
+                <div class="api-info">
+                    <p>
+                        <i class="fas fa-info-circle"></i>
+                        Powered by QuestionsCraft API. 
+                        <a href="https://github.com/pradeepsharma-cell/QuestionsCraft0.2" target="_blank">
+                            View on GitHub
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="response-section">
+                <h2 class="section-title">
+                    <i class="fas fa-robot"></i>
+                    AI Response
+                </h2>
+
+                <div class="response-container">
+                    <div class="response-header">
+                        <h3>Answer</h3>
+                        <div class="status-indicator status-pending" id="statusIndicator">
+                            <i class="fas fa-clock"></i>
+                            <span>Waiting for question</span>
+                        </div>
+                    </div>
+
+                    <div class="response-content" id="responseContent">
+                        <p>Your answer will appear here after you submit a question.</p>
+                        <p class="api-info">
+                            The AI will provide helpful, concise answers while ensuring all content
+                            passes safety guidelines and moderation checks.
+                        </p>
+                    </div>
+
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Processing your question...</p>
+                        <p class="api-info">
+                            <i class="fas fa-cog"></i>
+                            Performing security checks and AI analysis
+                        </p>
+                    </div>
+                </div>
+
+                <div class="api-info" style="margin-top: 20px;">
+                    <p>
+                        <i class="fas fa-server"></i>
+                        API Endpoint: <code>/api/ask</code> | 
+                        Health Check: <code>/api/health</code>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // DOM Elements
+        const questionTextarea = document.getElementById('question');
+        const charCount = document.getElementById('charCount');
+        const submitBtn = document.getElementById('submitBtn');
+        const responseContent = document.getElementById('responseContent');
+        const loading = document.getElementById('loading');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const notification = document.getElementById('notification');
+
+        // Character counter
+        questionTextarea.addEventListener('input', function() {
+            const length = this.value.length;
+            charCount.textContent = `${length}/500 characters`;
+            
+            // Update color based on length
+            charCount.className = 'char-count';
+            if (length > 450) {
+                charCount.classList.add('warning');
+            }
+            if (length > 500) {
+                charCount.classList.add('error');
+            }
+        });
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Update status indicator
+        function updateStatus(status, message) {
+            statusIndicator.className = `status-indicator status-${status}`;
+            const icon = status === 'success' ? 'fa-check-circle' : 
+                        status === 'error' ? 'fa-exclamation-circle' : 'fa-clock';
+            statusIndicator.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+        }
+
+        // Submit question to API
+        async function submitQuestion() {
+            const question = questionTextarea.value.trim();
+            
+            if (!question) {
+                showNotification('Please enter a question', 'error');
+                return;
+            }
+            
+            if (question.length > 500) {
+                showNotification('Question is too long (max 500 characters)', 'error');
+                return;
+            }
+
+            // Show loading state
+            loading.classList.add('active');
+            responseContent.style.display = 'none';
+            submitBtn.disabled = true;
+            updateStatus('pending', 'Processing...');
+
+            try {
+                // In a real implementation, this would point to your actual API
+                // For demo purposes, we'll simulate API call
+                const apiUrl = 'http://localhost:3000/api/ask';
+                
+                // Simulate API call (replace with actual fetch in production)
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Mock response for demo
+                const mockResponse = {
+                    success: true,
+                    answer: `This is a simulated response for: "${question.substring(0, 50)}..."\n\n` +
+                           `The QuestionsCraft API would process your question through multiple security layers:\n` +
+                           `1. Input sanitization to remove malicious content\n` +
+                           `2. Content moderation using OpenAI's moderation API\n` +
+                           `3. AI generation with safety guidelines\n` +
+                           `4. Response validation and formatting\n\n` +
+                           `Your actual question was: "${question}"`,
+                    timestamp: new Date().toISOString()
+                };
+
+                // Display response
+                responseContent.innerHTML = `
+                    <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #e5e7eb;">
+                        <strong>Question:</strong>
+                        <p style="color: #4b5563; margin-top: 5px;">${question}</p>
+                    </div>
+                    <div>
+                        <strong>Answer:</strong>
+                        <p style="color: #111827; margin-top: 5px; line-height: 1.6; white-space: pre-line;">${mockResponse.answer}</p>
+                    </div>
+                    <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #e5e7eb; font-size: 0.9rem; color: #6b7280;">
+                        <i class="fas fa-clock"></i> Generated at: ${new Date(mockResponse.timestamp).toLocaleString()}
+                    </div>
+                `;
+                
+                updateStatus('success', 'Response received');
+                showNotification('Question processed successfully!', 'success');
+                
+            } catch (error) {
+                console.error('API Error:', error);
+                responseContent.innerHTML = `
+                    <div style="color: #ef4444; text-align: center; padding: 40px;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                        <h3>Error Processing Request</h3>
+                        <p>${error.message || 'Failed to get response from API'}</p>
+                        <p style="margin-top: 20px; font-size: 0.9rem;">
+                            Check if the QuestionsCraft server is running on port 3000.
+                        </p>
+                    </div>
+                `;
+                
+                updateStatus('error', 'Request failed');
+                showNotification('Failed to process question', 'error');
+                
+            } finally {
+                // Hide loading state
+                loading.classList.remove('active');
+                responseContent.style.display = 'block';
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Event listener for submit button
+        submitBtn.addEventListener('click', submitQuestion);
+
+        // Allow Enter key to submit (with Ctrl/Cmd)
+        questionTextarea.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                submitQuestion();
+            }
+        });
+
+        // Initialize
+        updateStatus('pending', 'Waiting for question');
+        
+        // Demo question for testing
+        questionTextarea.value = "What are the key security features of QuestionsCraft?";
+        questionTextarea.dispatchEvent(new Event('input'));
+    </script>
+</body>
+</html>

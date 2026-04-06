@@ -42,19 +42,32 @@ const apiLimiter = rateLimit({
 
 app.use(express.json());
 
+// Serve static files from public directory
+app.use(express.static('public'));
+
 // Apply rate limiter to all API routes
 app.use('/api/', apiLimiter);
 
 // Setup Routes
 app.use('/api', apiRoutes);
 
+// Serve index.html for root route
+app.get('/', (req, res) => {
+  res.sendFile('index.html', { root: 'public' });
+});
+
 // 404 handler for undefined routes
 app.use('*', (req, res) => {
-  res.status(404).json({
-    error: 'Route not found',
-    requestId: req.requestId,
-    path: req.originalUrl
-  });
+  // If it's an API route, return JSON error
+  if (req.originalUrl.startsWith('/api')) {
+    return res.status(404).json({
+      error: 'Route not found',
+      requestId: req.requestId,
+      path: req.originalUrl
+    });
+  }
+  // Otherwise, serve the frontend (for client-side routing)
+  res.sendFile('index.html', { root: 'public' });
 });
 
 // General Error Handler
@@ -68,5 +81,7 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`[${new Date().toISOString()}] Server is running securely on port ${PORT}`);
+  console.log(`Frontend available at http://localhost:${PORT}/`);
   console.log(`Health check available at http://localhost:${PORT}/api/health`);
+  console.log(`API documentation available at http://localhost:${PORT}/api/health`);
 });
